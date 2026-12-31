@@ -268,6 +268,7 @@ def build_summary(roster, snaps):
             "d0": int(last["f"]) - int(s[0]["f"]) if len(s) > 1 else None, "d7": delta(7), "d30": delta(30),
             "n": len(ps), "reel": sum(1 for p in ps if p["t"] in ("Reel", "Video")),
             "medI": median([interazioni(p) for p in ps]),
+            "avgI": (lambda xs: round(sum(xs) / len(xs)) if xs else None)([x for x in (interazioni(p) for p in ps) if x is not None]),
             "medV": median([p.get("v") for p in ps if p["t"] in ("Reel", "Video")]),
             "lastPost": max((p["ts"] for p in ps), default=None),
         })

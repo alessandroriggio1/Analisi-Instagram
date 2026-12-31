@@ -108,7 +108,7 @@ td a{color:var(--ink)}
     <th class="r pos" title="Posizione in classifica secondo la colonna scelta">#</th><th data-k="nome">Parlamentare</th><th data-k="camera">Ramo</th><th data-k="collegio">Collegio</th>
     <th data-k="f" class="r">Follower</th><th data-k="d0" class="r">Dal 30 dic</th><th data-k="d7" class="r">7 giorni</th><th data-k="d30" class="r">30 giorni</th>
     <th data-k="n" class="r">Tot. post 2025-26</th><th data-k="reel" class="r">di cui Reel</th>
-    <th data-k="medI" class="r">Mediana interazioni</th><th data-k="medV" class="r">Mediana visual. Reel</th>
+    <th data-k="medI" class="r">Mediana interazioni</th><th data-k="avgI" class="r">Media interazioni</th><th data-k="medV" class="r">Mediana visual. Reel</th>
     <th data-k="lastPost" class="r">Ultimo post</th>
   </tr></thead><tbody></tbody></table></div>
   <p class="note">Tocca un'intestazione per ordinare. <span class="defi"></span> Le variazioni dei follower partono dal 30 dicembre 2026: le colonne 7 e 30 giorni si riempiono man mano che passano i giorni.</p>
@@ -136,7 +136,7 @@ td a{color:var(--ink)}
   </div>
   <div class="chips" id="cchips"></div>
   <div class="chartbox"><canvas id="cchart"></canvas></div>
-  <div class="scroll"><table id="ctab"><thead><tr><th>Account</th><th class="r">Follower</th><th class="r">30 gg</th><th class="r">Post 2025-26</th><th class="r">Mediana interazioni</th><th class="r">Mediana visual. Reel</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table id="ctab"><thead><tr><th>Account</th><th class="r">Follower</th><th class="r">30 gg</th><th class="r">Post 2025-26</th><th class="r">Mediana interazioni</th><th class="r">Media interazioni</th><th class="r">Mediana visual. Reel</th></tr></thead><tbody></tbody></table></div>
 </section>
 
 <section id="v-account" hidden>
@@ -225,7 +225,7 @@ function rClass(){
   const txt=['nome','camera','collegio'].includes(sortK);let rk=0;const P=new Map();
   a.forEach(x=>{if(!txt&&!nil(x[sortK])&&!isSp(x))P.set(x,++rk)});
   if(q)a=a.filter(x=>(x.nome+' '+x.u+' '+(x.collegio||'')).toLowerCase().includes(q));
-  $('#tab tbody').innerHTML=a.map(x=>{const w=x.f==null;const pos=P.get(x)||'';return `<tr><td class="r num pos">${pos}</td><td><div class="who">${x.pic?`<img src="${esc(safeUrl(x.pic))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`:'<img alt="">'}<div><a href="#account/${esc(x.u)}">${esc(x.nome)}</a><div class="note">@${esc(x.u)}</div></div></div></td><td>${esc(x.camera)}</td><td class="col">${esc(x.collegio||'–')}</td><td class="r num">${N(x.f)}</td><td class="r num">${D(x.d0)}</td><td class="r num">${D(x.d7)}</td><td class="r num">${D(x.d30)}</td><td class="r num">${w?'–':N(x.n)}</td><td class="r num">${w?'–':N(x.reel)}</td><td class="r num">${N(x.medI)}</td><td class="r num">${N(x.medV)}</td><td class="r num">${day(x.lastPost)}</td></tr>`}).join('')||'<tr><td colspan="13" class="note">Nessun account con questi filtri.</td></tr>';
+  $('#tab tbody').innerHTML=a.map(x=>{const w=x.f==null;const pos=P.get(x)||'';return `<tr><td class="r num pos">${pos}</td><td><div class="who">${x.pic?`<img src="${esc(safeUrl(x.pic))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`:'<img alt="">'}<div><a href="#account/${esc(x.u)}">${esc(x.nome)}</a><div class="note">@${esc(x.u)}</div></div></div></td><td>${esc(x.camera)}</td><td class="col">${esc(x.collegio||'–')}</td><td class="r num">${N(x.f)}</td><td class="r num">${D(x.d0)}</td><td class="r num">${D(x.d7)}</td><td class="r num">${D(x.d30)}</td><td class="r num">${w?'–':N(x.n)}</td><td class="r num">${w?'–':N(x.reel)}</td><td class="r num">${N(x.medI)}</td><td class="r num">${N(x.avgI)}</td><td class="r num">${N(x.medV)}</td><td class="r num">${day(x.lastPost)}</td></tr>`}).join('')||'<tr><td colspan="14" class="note">Nessun account con questi filtri.</td></tr>';
 }
 $('#tab thead').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;sortD=sortK===k?-sortD:(['nome','camera','collegio'].includes(k)?1:-1);sortK=k;rClass()});
 ['#q1','#cam1','#reg1'].forEach(s=>$(s).addEventListener('input',rClass));
@@ -323,7 +323,7 @@ function lineChart(canvas,old,uList,mode){
 function rCmp(){
   $('#cchips').innerHTML=cmpList.map(u=>`<span class="chip">${esc((acc[u]||{}).nome||u)}<button data-x="${esc(u)}" aria-label="Togli ${esc(u)}">×</button></span>`).join('')||'<span class="note">Aggiungi fino a 8 account da confrontare.</span>';
   cchart=lineChart($('#cchart'),cchart,cmpList,$('#cmet').value);
-  $('#ctab tbody').innerHTML=cmpList.map(u=>{const x=acc[u]||{};return `<tr><td>${esc(x.nome||u)}</td><td class="r num">${N(x.f)}</td><td class="r num">${D(x.d30)}</td><td class="r num">${N(x.n)}</td><td class="r num">${N(x.medI)}</td><td class="r num">${N(x.medV)}</td></tr>`}).join('');
+  $('#ctab tbody').innerHTML=cmpList.map(u=>{const x=acc[u]||{};return `<tr><td>${esc(x.nome||u)}</td><td class="r num">${N(x.f)}</td><td class="r num">${D(x.d30)}</td><td class="r num">${N(x.n)}</td><td class="r num">${N(x.medI)}</td><td class="r num">${N(x.avgI)}</td><td class="r num">${N(x.medV)}</td></tr>`}).join('');
   try{localStorage.setItem('cmp',JSON.stringify(cmpList))}catch(e){}
 }
 $('#cq').addEventListener('change',()=>{const u=$('#cq').value;if(acc[u]&&!cmpList.includes(u)&&cmpList.length<8)cmpList.push(u);$('#cq').value='';rCmp()});$('#cmet').addEventListener('input',rCmp);
@@ -333,7 +333,7 @@ async function rAcc(u){
   const a=acc[u];if(!a){$('#adet').innerHTML='<p class="note">Account non trovato.</p>';return}
   $('#aq').value=u;
   $('#adet').innerHTML=`<h2 style="font-size:28px;margin-bottom:12px">${esc(a.nome)} <span class="mute" style="font-size:18px">@${esc(u)}</span></h2><p class="note" style="margin-top:-6px">${esc([a.camera,a.collegio].filter(Boolean).join(' - '))}</p>
-  <div class="kpis"><div class="kpi"><b class="num">${N(a.f)}</b><span>Follower</span></div><div class="kpi"><b class="num">${D(a.d0)}</b><span>Dal 30 dicembre</span></div><div class="kpi"><b class="num">${D(a.d7)}</b><span>Ultimi 7 giorni</span></div><div class="kpi"><b class="num">${D(a.d30)}</b><span>Ultimi 30 giorni</span></div><div class="kpi"><b class="num">${N(a.n)}</b><span>Post dal 2025</span></div><div class="kpi"><b class="num">${N(a.medI)}</b><span>Mediana interazioni</span></div><div class="kpi"><b class="num">${N(a.medV)}</b><span>Mediana visual. Reel</span></div></div>
+  <div class="kpis"><div class="kpi"><b class="num">${N(a.f)}</b><span>Follower</span></div><div class="kpi"><b class="num">${D(a.d0)}</b><span>Dal 30 dicembre</span></div><div class="kpi"><b class="num">${D(a.d7)}</b><span>Ultimi 7 giorni</span></div><div class="kpi"><b class="num">${D(a.d30)}</b><span>Ultimi 30 giorni</span></div><div class="kpi"><b class="num">${N(a.n)}</b><span>Post dal 2025</span></div><div class="kpi"><b class="num">${N(a.medI)}</b><span>Mediana interazioni</span></div><div class="kpi"><b class="num">${N(a.avgI)}</b><span>Media interazioni</span></div><div class="kpi"><b class="num">${N(a.medV)}</b><span>Mediana visual. Reel</span></div></div>
   <div class="chartbox"><canvas id="achart"></canvas></div>
   <div class="ctrl"><select id="as" aria-label="Ordina"><option value="ts">Più recenti</option><option value="v">Più visualizzati</option><option value="i">Più interazioni</option><option value="l">Più like</option><option value="c">Più commentati</option><option value="r">Più condivisi (repost)</option></select></div>
   <div class="grid" id="agrid"><p class="note">Caricamento post…</p></div><div class="more"><button id="amore" hidden>Carica altri</button></div>`;
