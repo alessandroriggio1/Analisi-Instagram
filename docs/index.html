@@ -63,6 +63,9 @@ td a{color:var(--ink)}
 .ms .pan input[type=search]{width:100%;position:sticky;top:0;z-index:1;font-size:16px}
 .ms label{display:flex;gap:10px;align-items:center;padding:9px 8px;border-radius:6px;cursor:pointer}
 .ms label:hover{background:var(--soft)}
+.ms label.sub{padding-left:34px}
+.ms .h{font-weight:600;font-size:13px;color:var(--mute);padding:12px 8px 4px;border-top:1px solid var(--rule);margin-top:4px}
+.ms label.grp{font-weight:600}
 .ms label.all{font-weight:600;border-bottom:1px solid var(--rule);border-radius:0}
 .ms input[type=checkbox]{width:19px;height:19px;accent-color:var(--acc);flex:none}
 .more{display:flex;justify-content:center;margin:24px 0 8px}.more button{min-width:220px}
@@ -114,7 +117,6 @@ td a{color:var(--ink)}
 <section id="v-post" hidden>
   <div class="ctrl">
     <div class="ms" id="msK"></div>
-    <div class="ms" id="msD"></div>
     <div class="ms" id="msT"></div>
     <div class="ms" id="msM"></div>
     <div class="ms" id="msR"></div>
@@ -208,7 +210,7 @@ async function load(){
   const opts=[...S.accounts].sort(byName).map(a=>`<option value="${esc(a.u)}">${esc(a.nome)}</option>`).join('');
   $('#cq').innerHTML='<option value="">Aggiungi al confronto…</option>'+opts;
   $('#aq').innerHTML='<option value="">Scegli un account…</option>'+opts;
-  msM.set((S.months||[]).map(m=>[m,mName(m)]));fillP();
+  fillM();fillP();
   {const rs=[...new Set(S.accounts.map(regOf).filter(Boolean))].sort((x,y)=>(x==='Estero')-(y==='Estero')||co.compare(x,y));$('#reg1').insertAdjacentHTML('beforeend',rs.map(r=>`<option>${esc(r)}</option>`).join(''))}
   document.querySelectorAll('.defi').forEach(e=>e.textContent='Interazioni = like + commenti + repost, dove disponibili (Meta non fornisce le condivisioni degli account altrui).');
   route();
@@ -229,43 +231,64 @@ $('#tab thead').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)re
 ['#q1','#cam1','#reg1'].forEach(s=>$(s).addEventListener('input',rClass));
 
 /* menu a spunte: più scelte insieme */
-function multi(el,all,plural,search,onchange,init){
-  // "all" spuntato = tutte le voci spuntate; tolto = nessuna. init: voci spuntate all'inizio (se assente, tutte)
+function multi(el,all,plural,search,onchange,init,lab){
+  // voci: [valore,etichetta,rientro?] | {g:etichetta,of:[valori]} casella che spunta un gruppo | {h:titolo} intestazione
+  // all: riga "seleziona tutto" (null = nessuna). init: valori spuntati all'inizio (se assente, tutti)
   let items=[],every=!init;const sel=new Set(init||[]);
+  const leaves=()=>items.filter(Array.isArray);
   el.innerHTML=`<button type="button" aria-expanded="false"><span></span></button><div class="pan" hidden></div>`;
   const btn=el.firstChild,pan=el.lastChild;
-  const label=()=>{const n=items.filter(i=>sel.has(i[0]));btn.firstChild.textContent=every||(items.length&&n.length===items.length)?all:!n.length?'Nessuna selezione':n.length<3?n.map(i=>i[1]).join(', '):n.length+' '+plural};
-  const checks=()=>{pan.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=c.value?sel.has(c.value):every);label()};
-  const draw=()=>{pan.innerHTML=(search?`<input type="search" placeholder="Cerca" aria-label="Cerca nell'elenco">`:'')+`<label class="all"><input type="checkbox" value="">${esc(all)}</label>`+items.map(i=>`<label><input type="checkbox" value="${esc(i[0])}">${esc(i[1])}</label>`).join('');checks()};
+  const label=()=>{const L=leaves(),n=L.filter(i=>sel.has(i[0]));btn.firstChild.textContent=lab?lab(n.map(i=>i[0]),every||(L.length>0&&n.length===L.length)):every||(L.length&&n.length===L.length)?all:!n.length?'Nessuna selezione':n.length<3?n.map(i=>i[1]).join(', '):n.length+' '+plural};
+  const checks=()=>{pan.querySelectorAll('input[type=checkbox]').forEach(c=>{const v=c.value;
+    if(!v){c.checked=every;return}
+    if(v[0]==='#'){const of=items[+v.slice(1)].of,k=of.filter(x=>sel.has(x)).length;c.checked=of.length>0&&k===of.length;c.indeterminate=k>0&&k<of.length;return}
+    c.checked=sel.has(v)});label()};
+  const draw=()=>{pan.innerHTML=(search?`<input type="search" placeholder="Cerca" aria-label="Cerca nell'elenco">`:'')+(all?`<label class="all"><input type="checkbox" value="">${esc(all)}</label>`:'')+items.map((i,k)=>
+    Array.isArray(i)?`<label${i[2]?' class="sub"':''}><input type="checkbox" value="${esc(i[0])}">${esc(i[1])}</label>`:
+    i.h?`<div class="h">${esc(i.h)}</div>`:`<label class="grp"><input type="checkbox" value="#${k}">${esc(i.g)}</label>`).join('');checks()};
   const open=o=>{pan.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){pan.style.left='0';const r=pan.getBoundingClientRect(),over=r.right-(document.documentElement.clientWidth-12);if(over>0)pan.style.left=-over+'px'}};
   btn.addEventListener('click',()=>open(pan.hidden));
   document.addEventListener('click',e=>{if(!el.contains(e.target))open(false)});
   el.addEventListener('keydown',e=>{if(e.key==='Escape'){open(false);btn.focus()}});
-  pan.addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;
-    if(!c.value){every=c.checked;sel.clear();if(every)items.forEach(i=>sel.add(i[0]))}
-    else{c.checked?sel.add(c.value):sel.delete(c.value);every=items.length>0&&items.every(i=>sel.has(i[0]))}
+  const sync=()=>{const L=leaves();every=L.length>0&&L.every(i=>sel.has(i[0]))};
+  pan.addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;const v=c.value;
+    if(!v){every=c.checked;sel.clear();if(every)leaves().forEach(i=>sel.add(i[0]))}
+    else if(v[0]==='#'){items[+v.slice(1)].of.forEach(x=>c.checked?sel.add(x):sel.delete(x));sync()}
+    else{c.checked?sel.add(v):sel.delete(v);sync()}
     checks();onchange()});
   pan.addEventListener('input',e=>{if(e.target.type!=='search')return;const q=e.target.value.trim().toLowerCase();pan.querySelectorAll('label:not(.all)').forEach(l=>l.style.display=l.textContent.toLowerCase().includes(q)?'':'none')});
-  return{sel,has:v=>every||sel.has(v),list:()=>items.filter(i=>every||sel.has(i[0])).map(i=>i[0]),
-    set(x){items=x;const ok=new Set(x.map(i=>i[0]));[...sel].forEach(v=>ok.has(v)||sel.delete(v));if(every)x.forEach(i=>sel.add(i[0]));draw()}};
+  return{sel,has:v=>every||sel.has(v),list:()=>leaves().filter(i=>every||sel.has(i[0])).map(i=>i[0]),
+    pick(vs){vs.forEach(v=>sel.add(v));sync();checks()},
+    set(x){items=x;const ok=new Set(leaves().map(i=>i[0]));[...sel].forEach(v=>ok.has(v)||sel.delete(v));if(every)leaves().forEach(i=>sel.add(i[0]));draw()}};
 }
 const PAGE=48;let shown=PAGE;
 const again=()=>{shown=PAGE;rPost()};
-const msM=multi($('#msM'),'Tutto il periodo (2025-26)','mesi',false,again);
+const yrs=ms=>[...new Set(ms.map(m=>m.slice(0,4)))].sort().reverse();
+const msM=multi($('#msM'),null,'mesi',false,again,undefined,(sel,tutto)=>{const all=S&&S.months||[],Y=yrs(all);
+  if(tutto)return Y.join(' e ')||'Tutto il periodo';if(!sel.length)return 'Nessun mese';
+  const full=Y.filter(y=>all.filter(m=>m.startsWith(y)).every(m=>sel.includes(m)));
+  if(full.length&&sel.every(m=>full.includes(m.slice(0,4))))return full.join(' e ');
+  return sel.length<3?[...sel].sort().reverse().map(mName).join(', '):sel.length+' mesi'});
+function fillM(){const all=S.months||[],Y=yrs(all);
+  msM.set([...Y.map(y=>({g:y,of:all.filter(m=>m.startsWith(y))})),...Y.flatMap(y=>[{h:y},...all.filter(m=>m.startsWith(y)).sort().reverse().map(m=>[m,mName(m),1])])])}
 const msP=multi($('#msP'),'Tutti i parlamentari','parlamentari',true,again);
-const METR=[['v','Più visualizzati'],['i','Più interazioni'],['l','Più like'],['c','Più commentati'],['r','Più condivisi (repost)']];
-const msK=multi($('#msK'),'Tutte le classifiche','classifiche',false,again,['v']);msK.set(METR);
-const msT=multi($('#msT'),'Tutti i formati','formati',false,again);msT.set(['Reel','Single post','Carosello','Video'].map(x=>[x,x]));
-const DUR=[['a','Meno di 15 secondi'],['b','Tra 15 e 30 secondi'],['c','Tra 30 secondi e 1 minuto'],['d','Più di 1 minuto']];
-const durC=p=>p.d==null?'x':p.d<15?'a':p.d<30?'b':p.d<=60?'c':'d';
-const msD=multi($('#msD'),'Tutte le durate','durate',false,again);msD.set(DUR);
+const DUR=[['v:a','Meno di 15 secondi'],['v:b','Tra 15 e 30 secondi'],['v:c','Tra 30 secondi e 1 minuto'],['v:d','Più di 1 minuto']];
+const MN={v:'Più visualizzati',i:'Più interazioni',l:'Più like',c:'Più commentati',r:'Più condivisi (repost)'};
+const durC=p=>p.d==null?'x':p.d<15?'v:a':p.d<30?'v:b':p.d<=60?'v:c':'v:d';
+const metr=sel=>[...new Set(sel.map(v=>v.slice(0,1)))];
+const msK=multi($('#msK'),'Tutte le classifiche','classifiche',false,()=>again(),DUR.map(d=>d[0]),(sel,tutto)=>{const K=metr(sel),nd=sel.filter(v=>v[0]==='v').length;
+  if(!K.length)return 'Nessuna classifica';const t=K.map(k=>MN[k]+(k==='v'&&nd<4?` (${nd} ${nd===1?'durata':'durate'})`:''));return K.length<3?t.join(', '):K.length+' classifiche'});
+function fillK(){const reel=msT.has('Reel');msK.set([...(reel?[{g:MN.v,of:DUR.map(d=>d[0])},...DUR.map(d=>[d[0],d[1],1])]:[]),...'ilcr'.split('').map(k=>[k,MN[k]])]);
+  if(!msK.list().length)msK.pick(reel?DUR.map(d=>d[0]):['i'])}
+const msT=multi($('#msT'),'Tutti i formati','formati',false,()=>{fillK();again()});msT.set(['Reel','Single post','Carosello'].map(x=>[x,x]));
+fillK();
 const ramoC=a=>isSp(a)?'P':a.camera;
 const msR=multi($('#msR'),'Tutti','gruppi',false,()=>{fillP();again()},['Camera','Senato']);msR.set([['Camera','Camera'],['Senato','Senato'],['P','Meloni, partito e gruppi']]);
 function fillP(){msP.set(S.accounts.filter(a=>msR.has(ramoC(a))).sort(byName).map(a=>[a.u,a.nome]))}
 
 /* indice dei post: un file per mese, caricato quando serve */
 const IDX={};
-function month(m){return IDX[m]||=getEnc(`data/idx/${m}.json`,S.generated||'').then(b=>JSON.parse(td.decode(b))).then(j=>j.p.map(r=>{const p={id:r[0],u:j.u[r[1]],ts:r[2]+':00Z',t:r[3]==='Foto'?'Single post':r[3],l:r[4],c:r[5],r:r[6],v:r[7],url:'https://www.instagram.com/'+r[8],title:r[9],thumb:r[10]?`thumbs/${r[0]}.jpg`:null,d:r[11]??null};p.i=p.l==null?null:p.l+(p.c||0)+(p.r||0);return p})).catch(()=>{delete IDX[m];return null})}
+function month(m){return IDX[m]||=getEnc(`data/idx/${m}.json`,S.generated||'').then(b=>JSON.parse(td.decode(b))).then(j=>j.p.map(r=>{const p={id:r[0],u:j.u[r[1]],ts:r[2]+':00Z',t:r[3]==='Foto'?'Single post':r[3]==='Video'?'Reel':r[3],l:r[4],c:r[5],r:r[6],v:r[7],url:'https://www.instagram.com/'+r[8],title:r[9],thumb:r[10]?`thumbs/${r[0]}.jpg`:null,d:r[11]??null};p.i=p.l==null?null:p.l+(p.c||0)+(p.r||0);return p})).catch(()=>{delete IDX[m];return null})}
 async function getPosts(ms){const x=await Promise.all(ms.map(month));return{posts:x.flatMap(y=>y||[]),ko:x.some(y=>!y)}}
 
 function card(p,i){
@@ -275,11 +298,11 @@ function card(p,i){
 const rank=k=>(x,y)=>(y[k]??-1)-(x[k]??-1)||(x.ts<y.ts?1:-1);
 let turno=0;
 async function rPost(){
-  const io=++turno,K=msK.list(),vOn=K.includes('v'),q=$('#pq').value.trim().toLowerCase();
-  const ms=(S.months||[]).filter(msM.has);$('#msD').style.display=vOn?'':'none';
+  const io=++turno,KS=msK.list(),K=metr(KS),vD=KS.filter(v=>v[0]==='v'),vF=vD.length>0&&vD.length<4,q=$('#pq').value.trim().toLowerCase();
+  const ms=(S.months||[]).filter(msM.has);
   const wait=setTimeout(()=>{if(io===turno)$('#pcount').textContent='Carico i post…'},150);
   const {posts,ko}=await getPosts(ms);clearTimeout(wait);if(io!==turno)return;
-  let list=K.length?posts.filter(p=>{const a=acc[p.u];return a&&(K.length>1||K[0]!=='v'||p.v!=null)&&msT.has(p.t)&&(!vOn||msD.has(durC(p)))&&msR.has(ramoC(a))&&msP.has(p.u)&&(!q||(p.u+' '+a.nome+' '+(p.title||'')).toLowerCase().includes(q))}):[];
+  let list=K.length?posts.filter(p=>{const a=acc[p.u];return a&&(K.length>1||K[0]!=='v'||p.v!=null)&&msT.has(p.t)&&(!vF||vD.includes(durC(p)))&&msR.has(ramoC(a))&&msP.has(p.u)&&(!q||(p.u+' '+a.nome+' '+(p.title||'')).toLowerCase().includes(q))}):[];
   if(K.length===1)list.sort(rank(K[0]));
   else if(K.length){const sc=new Map(list.map(p=>[p,0]));K.forEach(k=>[...list].sort(rank(k)).forEach((p,i)=>sc.set(p,sc.get(p)+(p[k]==null?list.length:i))));list.sort((x,y)=>sc.get(x)-sc.get(y)||(x.ts<y.ts?1:-1))}
   $('#pgrid').innerHTML=list.slice(0,shown).map(card).join('')||(K.length?'<p class="note">Nessun contenuto con questi filtri.</p>':'<p class="note">Spunta almeno una classifica.</p>');

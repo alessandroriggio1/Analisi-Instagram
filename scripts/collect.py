@@ -62,7 +62,7 @@ def ts(s):
 
 def fmt(p):
     t = "Reel" if p.get("media_product_type") == "REELS" else {
-        "CAROUSEL_ALBUM": "Carosello", "VIDEO": "Video"}.get(p.get("media_type"), "Single post")
+        "CAROUSEL_ALBUM": "Carosello", "VIDEO": "Reel"}.get(p.get("media_type"), "Single post")
     return {
         "id": p["id"], "ts": p["timestamp"].replace("+0000", "+00:00"), "t": t,
         "l": p.get("like_count"), "c": p.get("comments_count"), "v": p.get("view_count"),
@@ -266,9 +266,9 @@ def build_summary(roster, snaps):
             "stato": r.get("stato", ""), "pic": prof.get("profile_picture_url"),
             "f": int(last["f"]) if last else prof.get("followers_count"),
             "d0": int(last["f"]) - int(s[0]["f"]) if len(s) > 1 else None, "d7": delta(7), "d30": delta(30),
-            "n": len(ps), "reel": sum(1 for p in ps if p["t"] == "Reel"),
+            "n": len(ps), "reel": sum(1 for p in ps if p["t"] in ("Reel", "Video")),
             "medI": median([interazioni(p) for p in ps]),
-            "medV": median([p.get("v") for p in ps if p["t"] == "Reel"]),
+            "medV": median([p.get("v") for p in ps if p["t"] in ("Reel", "Video")]),
             "lastPost": max((p["ts"] for p in ps), default=None),
         })
 
