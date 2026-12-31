@@ -1,4 +1,4 @@
-# Analisi Instagram - FdI
+# Analisi Instagram
 
 Raccolta automatica (ogni ora un blocco di account, GitHub Actions) di dati Instagram pubblici dei parlamentari di Fratelli d'Italia tramite la Business Discovery API di Meta, con dashboard in `docs/`.
 
