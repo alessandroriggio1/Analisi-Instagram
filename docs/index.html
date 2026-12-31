@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analisi Instagram</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#e8ecec);--mute:light-dark(#5b6168,#9aa6a8);--rule:light-dark(#dcdfe2,#26323a);--acc:light-dark(#0b5d63,#5cc2c9);--soft:light-dark(#f1f6f6,#13232a);--up:light-dark(#0b6b3a,#5fd39a);--down:light-dark(#a3261c,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:28px 0 0;border-bottom:2px solid var(--ink)}
+header h1{font-size:clamp(28px,4vw,44px)}
+header p{color:var(--mute);margin:6px 0 14px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{padding:10px 14px;color:var(--ink);text-decoration:none;border-radius:8px 8px 0 0;font-weight:500}
+nav a[aria-current=page]{background:var(--acc);color:var(--bg)}
+section{padding:24px 0 48px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+select,input[type=search]{font:15px Inter,sans-serif;padding:9px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);min-height:42px}
+button{font:600 14px Inter,sans-serif;min-height:42px;padding:8px 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--up)}.down{color:var(--down)}.mute{color:var(--mute)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 10px 9px 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600;cursor:pointer;user-select:none;white-space:nowrap}
+th.r,td.r{text-align:right}
+td a{color:var(--ink)}
+.who{display:flex;align-items:center;gap:10px}
+.who img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.card{border:1px solid var(--rule);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.card .img{aspect-ratio:4/5;background:var(--soft);display:block;position:relative}
+.card .img img{width:100%;height:100%;object-fit:cover;display:block}
+.card .img span{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:2px 8px;border-radius:99px}
+.card .rk{position:absolute;right:8px;top:8px;background:#0b5d63;color:#fff;font-weight:700;font-size:22px;line-height:1;min-width:42px;text-align:center;padding:10px 11px;border-radius:99px}
+.card .b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{font-family:Inter,sans-serif;font-weight:600;font-size:14px;line-height:1.35}
+.card .m{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}
+.card .s{font-size:12px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);margin-bottom:20px}
+.kpi{padding:14px 12px 16px 0}.kpi b{display:block;font:400 clamp(22px,3vw,30px) "Libre Caslon Text",serif}.kpi span{font-size:13px;color:var(--mute)}
+.chartbox{position:relative;height:360px;margin:10px 0 24px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:99px;padding:4px 6px 4px 12px;font-size:13px}
+.chip button{min-height:28px;padding:0 8px;border:0;background:none}
+.note{color:var(--mute);font-size:13px}
+#tab th:first-child,#tab td:first-child{position:sticky;left:0;background:var(--bg);z-index:1;padding-right:14px}
+#tab td.col{min-width:150px;font-size:13px;line-height:1.35}
+#tab td:first-child .who div{max-width:190px}
+#tab td,#tab th{padding-right:16px}
+.ms{position:relative}
+.ms>button{font-weight:400;font-size:15px;display:flex;gap:8px;align-items:center;max-width:260px}
+.ms>button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms>button::after{content:"▾";color:var(--mute)}
+.ms .pan{position:absolute;z-index:5;top:calc(100% + 4px);left:0;width:290px;max-width:calc(100vw - 32px);max-height:min(420px,65vh);overflow:auto;background:var(--bg);border:1px solid var(--rule);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px}
+.ms .pan input[type=search]{width:100%;position:sticky;top:0;z-index:1;font-size:16px}
+.ms label{display:flex;gap:10px;align-items:center;padding:9px 8px;border-radius:6px;cursor:pointer}
+.ms label:hover{background:var(--soft)}
+.ms label.all{font-weight:600;border-bottom:1px solid var(--rule);border-radius:0}
+.ms input[type=checkbox]{width:19px;height:19px;accent-color:var(--acc);flex:none}
+.more{display:flex;justify-content:center;margin:24px 0 8px}.more button{min-width:220px}
+.card .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:44px 16px 16px;color:var(--mute);font-size:13px}
+@media(max-width:600px){.hide-s{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#tab .pos{width:2.6em;padding-right:14px;color:var(--mute);font-weight:600}
+</style>
+</head>
+<body>
+<div id="lock" style="position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px">
+  <form id="lockf" style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px">
+    <h1 style="margin:0">Analisi Instagram</h1>
+    <input type="password" id="lockp" placeholder="Password" aria-label="Password" autocomplete="current-password" required style="font-size:16px">
+    <label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lockr" checked> Ricorda su questo dispositivo</label>
+    <button type="submit" id="lockb">Entra</button>
+    <p class="note" id="locke" aria-live="polite" style="margin:0"></p>
+  </form>
+</div>
+<header><div class="wrap">
+  <h1>Analisi Instagram</h1>
+  <p id="sub">Caricamento…</p> <button type="button" onclick="esci()" style="font-size:13px;padding:2px 10px">Esci</button>
+  <nav id="nav">
+    <a href="#classifica">Classifica account</a>
+    <a href="#post">Contenuti</a>
+    <a href="#confronto">Confronto</a>
+    <a href="#account">Scheda account</a>
+    <a href="#elenco">Elenco e mancanti</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section id="v-classifica" hidden>
+  <div class="ctrl">
+    <input type="search" id="q1" placeholder="Cerca nome o account" aria-label="Cerca">
+    <select id="cam1" aria-label="Ramo"><option value="">Tutti</option><option>Camera</option><option>Senato</option><option value="G">Partito</option></select>
+    <select id="reg1" aria-label="Regione"><option value="">Tutte le regioni</option></select>
+  </div>
+  <div class="scroll"><table id="tab"><thead><tr>
+    <th class="r pos" title="Posizione in classifica secondo la colonna scelta">#</th><th data-k="nome">Parlamentare</th><th data-k="camera">Ramo</th><th data-k="collegio">Collegio</th>
+    <th data-k="f" class="r">Follower</th><th data-k="d0" class="r">Dal 30 dic</th><th data-k="d7" class="r">7 giorni</th><th data-k="d30" class="r">30 giorni</th>
+    <th data-k="n" class="r">Tot. post 2025-26</th><th data-k="reel" class="r">di cui Reel</th>
+    <th data-k="medI" class="r">Mediana interazioni</th><th data-k="medV" class="r">Mediana visual. Reel</th>
+    <th data-k="lastPost" class="r">Ultimo post</th>
+  </tr></thead><tbody></tbody></table></div>
+  <p class="note">Tocca un'intestazione per ordinare. <span class="defi"></span> Le variazioni dei follower partono dal 30 dicembre 2026: le colonne 7 e 30 giorni si riempiono man mano che passano i giorni.</p>
+</section>
+
+<section id="v-post" hidden>
+  <div class="ctrl">
+    <div class="ms" id="msK"></div>
+    <div class="ms" id="msD"></div>
+    <div class="ms" id="msT"></div>
+    <div class="ms" id="msM"></div>
+    <div class="ms" id="msR"></div>
+    <div class="ms" id="msP"></div>
+    <input type="search" id="pq" placeholder="Cerca nome, account o parola" aria-label="Cerca">
+  </div>
+  <p class="note" id="pcount" aria-live="polite"></p>
+  <div class="grid" id="pgrid"></div>
+  <div class="more"><button id="pmore" hidden>Carica altri</button></div>
+  <p class="note"><span class="defi"></span> I titoli sono sintesi della didascalia. Tocca l'anteprima per aprire il post su Instagram.</p>
+</section>
+
+<section id="v-confronto" hidden>
+  <div class="ctrl">
+    <select id="cq" aria-label="Aggiungi al confronto"></select>
+    <select id="cmet" aria-label="Metrica"><option value="f">Follower nel tempo</option><option value="g">Crescita follower (%) dal primo dato</option></select>
+  </div>
+  <div class="chips" id="cchips"></div>
+  <div class="chartbox"><canvas id="cchart"></canvas></div>
+  <div class="scroll"><table id="ctab"><thead><tr><th>Account</th><th class="r">Follower</th><th class="r">30 gg</th><th class="r">Post 2025-26</th><th class="r">Mediana interazioni</th><th class="r">Mediana visual. Reel</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="v-account" hidden>
+  <div class="ctrl"><select id="aq" aria-label="Account"></select></div>
+  <div id="adet"><p class="note">Scegli un account per vedere follower, andamento e tutti i suoi post dal 2025.</p></div>
+</section>
+
+<section id="v-elenco" hidden>
+  <div id="el"></div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('it-IT');
+const N=n=>n==null||n===''?'–':nf.format(n);
+const D=v=>v==null?'<span class="mute">–</span>':`<span class="${v>0?'up':v<0?'down':''}">${v>0?'+':''}${nf.format(v)}</span>`;
+const day=iso=>iso?new Date(iso).toLocaleDateString('it-IT',{timeZone:'Europe/Rome',day:'2-digit',month:'short',year:'2-digit'}):'–';
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'#';
+const COLORS=['#0b5d63','#c2410c','#4338ca','#a16207','#be185d','#15803d','#6b7280','#0e7490'];
+let S=null,R=[],M={},SN=[],acc={},sortK='f',sortD=-1,cmpList=[],cchart=null,achart=null;
+const REG=['Abruzzo','Basilicata','Calabria','Campania','Emilia-Romagna','Friuli-Venezia Giulia','Lazio','Liguria','Lombardia','Marche','Molise','Piemonte','Puglia','Sardegna','Sicilia','Toscana','Trentino-Alto Adige/Südtirol','Umbria',"Valle d'Aosta/Vallée d'Aoste",'Veneto'];
+const regOf=x=>{const c=(x.collegio||'').split(' - ')[0].replace(/\s+\d+$/,'').trim();return !c?'':REG.includes(c)?c:(REG.find(r=>c.startsWith(r.split('/')[0]))||'Estero')};
+const co=new Intl.Collator('it',{sensitivity:'base'});
+const isG=c=>c==='Gruppo'||c==='Partito';
+const inRamo=(c,f)=>!f||(f==='G'?isG(c):c===f);
+const isSp=a=>isG(a.camera)||a.u==='giorgiameloni';
+const inRamoC=(a,f)=>f==='T'||(!isSp(a)&&(!f||a.camera===f));
+const mName=m=>{const t=new Date(m+'-15').toLocaleDateString('it-IT',{month:'long',year:'numeric'});return t[0].toUpperCase()+t.slice(1)};
+const byName=(a,b)=>isG(a.camera)-isG(b.camera)||co.compare(a.nome,b.nome);
+
+/* dati cifrati: si leggono solo con la password (vedi scripts/cifra.py) */
+const CK={aes:null,mac:null};const te=new TextEncoder(),td=new TextDecoder();
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function useKey(raw,check){const sub=crypto.subtle;
+  CK.aes=await sub.importKey('raw',raw.slice(0,32),'AES-GCM',false,['decrypt']);
+  CK.mac=await sub.importKey('raw',raw.slice(32,64),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  return td.decode(await dec(check))==='ok'}
+async function dec(buf){buf=new Uint8Array(buf);return crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},CK.aes,buf.slice(12))}
+async function encName(path){const h=new Uint8Array(await crypto.subtle.sign('HMAC',CK.mac,te.encode('f:'+path)));return [...h.slice(0,16)].map(b=>b.toString(16).padStart(2,'0')).join('')+'.bin'}
+async function getEnc(path,v){const r=await fetch(`e/${await encName(path)}?v=${encodeURIComponent(v??Date.now())}`);if(!r.ok)throw 0;return dec(await r.arrayBuffer())}
+const encJSON=(p,d,v)=>getEnc(p,v).then(b=>JSON.parse(td.decode(b))).catch(()=>d);
+const IMG={};const imgUrl=p=>IMG[p]||=getEnc(p,1).then(b=>URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))).catch(()=>{delete IMG[p];return ''});
+const seen=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const im=e.target;seen.unobserve(im);imgUrl(im.dataset.enc).then(u=>{if(u)im.src=u})}),{rootMargin:'300px'});
+new MutationObserver(()=>document.querySelectorAll('img[data-enc]:not([data-w])').forEach(im=>{im.dataset.w=1;seen.observe(im)})).observe(document.body,{childList:true,subtree:true});
+async function unlock(){
+  let K;try{K=await (await fetch('e/chiave.json?'+Date.now())).json()}catch(e){$('#locke').textContent='Dati non disponibili al momento.';return new Promise(()=>{})}
+  try{const k=localStorage.getItem('dk');if(k&&await useKey(b64(k),b64(K.check)).catch(()=>false))return}catch(e){}
+  $('#lockp').focus();
+  return new Promise(res=>$('#lockf').addEventListener('submit',async e=>{e.preventDefault();$('#lockb').disabled=true;$('#locke').textContent='Verifico…';
+    const base=await crypto.subtle.importKey('raw',te.encode($('#lockp').value),'PBKDF2',false,['deriveBits']);
+    const raw=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64(K.salt),iterations:K.iter},base,512));
+    const ok=await useKey(raw,b64(K.check)).catch(()=>false);$('#lockb').disabled=false;
+    if(!ok){$('#locke').textContent='Password errata.';return}
+    try{if($('#lockr').checked)localStorage.setItem('dk',btoa(String.fromCharCode(...raw)))}catch(e){}
+    $('#lockp').value='';res()}))}
+function esci(){try{localStorage.removeItem('dk')}catch(e){}location.reload()}
+
+async function load(){
+  await unlock();$('#lock').remove();
+  const [s,r,m,sn]=await Promise.all([encJSON('data/summary.json',null),encJSON('data/roster.json',[]),encJSON('data/meta.json',{}),
+    getEnc('data/snapshots.csv').then(b=>td.decode(b)).catch(()=>'')]);
+  S=s||{accounts:[],months:[]};R=r;M=m;
+  const lines=sn.trim().split('\n');const h=(lines.shift()||'').split(',');
+  SN=lines.filter(Boolean).map(l=>{const v=l.split(',');const o={};h.forEach((k,i)=>o[k]=v[i]);o.f=+o.f;return o});
+  S.accounts.forEach(a=>acc[a.u]=a);
+  $('#sub').textContent=`${S.accounts.length} account monitorati - ultimo aggiornamento ${M.lastRun?new Date(M.lastRun).toLocaleString('it-IT',{timeZone:'Europe/Rome',dateStyle:'short',timeStyle:'short'}):'–'}`;
+  const opts=[...S.accounts].sort(byName).map(a=>`<option value="${esc(a.u)}">${esc(a.nome)}</option>`).join('');
+  $('#cq').innerHTML='<option value="">Aggiungi al confronto…</option>'+opts;
+  $('#aq').innerHTML='<option value="">Scegli un account…</option>'+opts;
+  msM.set((S.months||[]).map(m=>[m,mName(m)]));fillP();
+  {const rs=[...new Set(S.accounts.map(regOf).filter(Boolean))].sort((x,y)=>(x==='Estero')-(y==='Estero')||co.compare(x,y));$('#reg1').insertAdjacentHTML('beforeend',rs.map(r=>`<option>${esc(r)}</option>`).join(''))}
+  document.querySelectorAll('.defi').forEach(e=>e.textContent='Interazioni = like + commenti + repost, dove disponibili (Meta non fornisce le condivisioni degli account altrui).');
+  route();
+}
+
+function rClass(){
+  const q=$('#q1').value.trim().toLowerCase(),cam=$('#cam1').value,rg=$('#reg1').value;
+  let a=S.accounts.filter(x=>inRamo(x.camera,cam)&&(!rg||regOf(x)===rg));
+  const nil=v=>v==null||v==='';
+  a.sort((x,y)=>{const A=x[sortK],B=y[sortK];if(nil(A)||nil(B))return nil(A)-nil(B)||co.compare(x.nome,y.nome);return (typeof A==='string'&&sortK!=='lastPost'?co.compare(A,B):A>B?1:A<B?-1:0)*sortD||co.compare(x.nome,y.nome)});
+  document.querySelectorAll('#tab th').forEach(t=>{const on=t.dataset.k===sortK;t.textContent=t.textContent.replace(/ [▲▼]$/,'')+(on?(sortD>0?' ▲':' ▼'):'');t.setAttribute('aria-sort',on?(sortD>0?'ascending':'descending'):'none')});
+  const txt=['nome','camera','collegio'].includes(sortK);let rk=0;const P=new Map();
+  a.forEach(x=>{if(!txt&&!nil(x[sortK])&&!isSp(x))P.set(x,++rk)});
+  if(q)a=a.filter(x=>(x.nome+' '+x.u+' '+(x.collegio||'')).toLowerCase().includes(q));
+  $('#tab tbody').innerHTML=a.map(x=>{const w=x.f==null;const pos=P.get(x)||'';return `<tr><td class="r num pos">${pos}</td><td><div class="who">${x.pic?`<img src="${esc(safeUrl(x.pic))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`:'<img alt="">'}<div><a href="#account/${esc(x.u)}">${esc(x.nome)}</a><div class="note">@${esc(x.u)}</div></div></div></td><td>${esc(x.camera)}</td><td class="col">${esc(x.collegio||'–')}</td><td class="r num">${N(x.f)}</td><td class="r num">${D(x.d0)}</td><td class="r num">${D(x.d7)}</td><td class="r num">${D(x.d30)}</td><td class="r num">${w?'–':N(x.n)}</td><td class="r num">${w?'–':N(x.reel)}</td><td class="r num">${N(x.medI)}</td><td class="r num">${N(x.medV)}</td><td class="r num">${day(x.lastPost)}</td></tr>`}).join('')||'<tr><td colspan="13" class="note">Nessun account con questi filtri.</td></tr>';
+}
+$('#tab thead').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;sortD=sortK===k?-sortD:(['nome','camera','collegio'].includes(k)?1:-1);sortK=k;rClass()});
+['#q1','#cam1','#reg1'].forEach(s=>$(s).addEventListener('input',rClass));
+
+/* menu a spunte: più scelte insieme */
+function multi(el,all,plural,search,onchange,init){
+  // "all" spuntato = tutte le voci spuntate; tolto = nessuna. init: voci spuntate all'inizio (se assente, tutte)
+  let items=[],every=!init;const sel=new Set(init||[]);
+  el.innerHTML=`<button type="button" aria-expanded="false"><span></span></button><div class="pan" hidden></div>`;
+  const btn=el.firstChild,pan=el.lastChild;
+  const label=()=>{const n=items.filter(i=>sel.has(i[0]));btn.firstChild.textContent=every||(items.length&&n.length===items.length)?all:!n.length?'Nessuna selezione':n.length<3?n.map(i=>i[1]).join(', '):n.length+' '+plural};
+  const checks=()=>{pan.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=c.value?sel.has(c.value):every);label()};
+  const draw=()=>{pan.innerHTML=(search?`<input type="search" placeholder="Cerca" aria-label="Cerca nell'elenco">`:'')+`<label class="all"><input type="checkbox" value="">${esc(all)}</label>`+items.map(i=>`<label><input type="checkbox" value="${esc(i[0])}">${esc(i[1])}</label>`).join('');checks()};
+  const open=o=>{pan.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){pan.style.left='0';const r=pan.getBoundingClientRect(),over=r.right-(document.documentElement.clientWidth-12);if(over>0)pan.style.left=-over+'px'}};
+  btn.addEventListener('click',()=>open(pan.hidden));
+  document.addEventListener('click',e=>{if(!el.contains(e.target))open(false)});
+  el.addEventListener('keydown',e=>{if(e.key==='Escape'){open(false);btn.focus()}});
+  pan.addEventListener('change',e=>{const c=e.target;if(c.type!=='checkbox')return;
+    if(!c.value){every=c.checked;sel.clear();if(every)items.forEach(i=>sel.add(i[0]))}
+    else{c.checked?sel.add(c.value):sel.delete(c.value);every=items.length>0&&items.every(i=>sel.has(i[0]))}
+    checks();onchange()});
+  pan.addEventListener('input',e=>{if(e.target.type!=='search')return;const q=e.target.value.trim().toLowerCase();pan.querySelectorAll('label:not(.all)').forEach(l=>l.style.display=l.textContent.toLowerCase().includes(q)?'':'none')});
+  return{sel,has:v=>every||sel.has(v),list:()=>items.filter(i=>every||sel.has(i[0])).map(i=>i[0]),
+    set(x){items=x;const ok=new Set(x.map(i=>i[0]));[...sel].forEach(v=>ok.has(v)||sel.delete(v));if(every)x.forEach(i=>sel.add(i[0]));draw()}};
+}
+const PAGE=48;let shown=PAGE;
+const again=()=>{shown=PAGE;rPost()};
+const msM=multi($('#msM'),'Tutto il periodo (2025-26)','mesi',false,again);
+const msP=multi($('#msP'),'Tutti i parlamentari','parlamentari',true,again);
+const METR=[['v','Più visualizzati'],['i','Più interazioni'],['l','Più like'],['c','Più commentati'],['r','Più condivisi (repost)']];
+const msK=multi($('#msK'),'Tutte le classifiche','classifiche',false,again,['v']);msK.set(METR);
+const msT=multi($('#msT'),'Tutti i formati','formati',false,again);msT.set(['Reel','Single post','Carosello','Video'].map(x=>[x,x]));
+const DUR=[['a','Meno di 15 secondi'],['b','Tra 15 e 30 secondi'],['c','Tra 30 secondi e 1 minuto'],['d','Più di 1 minuto']];
+const durC=p=>p.d==null?'x':p.d<15?'a':p.d<30?'b':p.d<=60?'c':'d';
+const msD=multi($('#msD'),'Tutte le durate','durate',false,again);msD.set(DUR);
+const ramoC=a=>isSp(a)?'P':a.camera;
+const msR=multi($('#msR'),'Tutti','gruppi',false,()=>{fillP();again()},['Camera','Senato']);msR.set([['Camera','Camera'],['Senato','Senato'],['P','Meloni, partito e gruppi']]);
+function fillP(){msP.set(S.accounts.filter(a=>msR.has(ramoC(a))).sort(byName).map(a=>[a.u,a.nome]))}
+
+/* indice dei post: un file per mese, caricato quando serve */
+const IDX={};
+function month(m){return IDX[m]||=getEnc(`data/idx/${m}.json`,S.generated||'').then(b=>JSON.parse(td.decode(b))).then(j=>j.p.map(r=>{const p={id:r[0],u:j.u[r[1]],ts:r[2]+':00Z',t:r[3]==='Foto'?'Single post':r[3],l:r[4],c:r[5],r:r[6],v:r[7],url:'https://www.instagram.com/'+r[8],title:r[9],thumb:r[10]?`thumbs/${r[0]}.jpg`:null,d:r[11]??null};p.i=p.l==null?null:p.l+(p.c||0)+(p.r||0);return p})).catch(()=>{delete IDX[m];return null})}
+async function getPosts(ms){const x=await Promise.all(ms.map(month));return{posts:x.flatMap(y=>y||[]),ko:x.some(y=>!y)}}
+
+function card(p,i){
+  const a=acc[p.u]||{nome:p.u};
+  return `<article class="card"><a class="img" href="${esc(safeUrl(p.url))}" target="_blank" rel="noopener">${p.thumb?`<img data-enc="${esc(p.thumb)}" alt="">`:'<i class="ph">Anteprima non disponibile, tocca per aprire</i>'}<span>${esc(p.t)}</span>${i!=null?`<b class="rk num">${i+1}</b>`:''}</a><div class="b"><h3>${esc(p.title||'(senza testo)')}</h3><div class="s">${esc(a.nome)} - ${day(p.ts)}</div><div class="m num">${p.v!=null?`<span title="Visualizzazioni">▶ ${N(p.v)}</span>`:''}${p.d!=null?`<span title="Durata">⏱ ${Math.floor(Math.round(p.d)/60)}:${String(Math.round(p.d)%60).padStart(2,'0')}</span>`:''}<span title="Like">♥ ${N(p.l)}</span><span title="Commenti">💬 ${N(p.c)}</span>${p.r!=null?`<span title="Repost">🔁 ${N(p.r)}</span>`:''}</div>${p.i!=null?`<div class="s num">Interazioni: <b>${N(p.i)}</b></div>`:''}</div></article>`;
+}
+const rank=k=>(x,y)=>(y[k]??-1)-(x[k]??-1)||(x.ts<y.ts?1:-1);
+let turno=0;
+async function rPost(){
+  const io=++turno,K=msK.list(),vOn=K.includes('v'),q=$('#pq').value.trim().toLowerCase();
+  const ms=(S.months||[]).filter(msM.has);$('#msD').style.display=vOn?'':'none';
+  const wait=setTimeout(()=>{if(io===turno)$('#pcount').textContent='Carico i post…'},150);
+  const {posts,ko}=await getPosts(ms);clearTimeout(wait);if(io!==turno)return;
+  let list=K.length?posts.filter(p=>{const a=acc[p.u];return a&&(K.length>1||K[0]!=='v'||p.v!=null)&&msT.has(p.t)&&(!vOn||msD.has(durC(p)))&&msR.has(ramoC(a))&&msP.has(p.u)&&(!q||(p.u+' '+a.nome+' '+(p.title||'')).toLowerCase().includes(q))}):[];
+  if(K.length===1)list.sort(rank(K[0]));
+  else if(K.length){const sc=new Map(list.map(p=>[p,0]));K.forEach(k=>[...list].sort(rank(k)).forEach((p,i)=>sc.set(p,sc.get(p)+(p[k]==null?list.length:i))));list.sort((x,y)=>sc.get(x)-sc.get(y)||(x.ts<y.ts?1:-1))}
+  $('#pgrid').innerHTML=list.slice(0,shown).map(card).join('')||(K.length?'<p class="note">Nessun contenuto con questi filtri.</p>':'<p class="note">Spunta almeno una classifica.</p>');
+  $('#pcount').textContent=`${N(list.length)} ${list.length===1?'contenuto':'contenuti'}`+(ko?' - alcuni mesi non si sono caricati: ricarica la pagina':'');
+  const m=$('#pmore');m.hidden=list.length<=shown;m.textContent=`Carica altri (${N(Math.max(0,list.length-shown))} rimasti)`;
+}
+$('#pq').addEventListener('input',again);
+$('#pmore').addEventListener('click',()=>{shown+=PAGE;rPost()});
+
+function series(u){return SN.filter(x=>x.u===u).sort((a,b)=>a.ts<b.ts?-1:1)}
+function lineChart(canvas,old,uList,mode){
+  if(old)old.destroy();if(!window.Chart)return null;
+  const ink=getComputedStyle(document.body).color;
+  return new Chart(canvas,{type:'line',data:{datasets:uList.map((u,i)=>{const s=series(u);const f0=s.length?s[0].f:1;return{label:(acc[u]||{}).nome||u,data:s.map(x=>({x:new Date(x.ts).getTime(),y:mode==='g'?+(100*(x.f-f0)/f0).toFixed(3):x.f})),borderColor:COLORS[i%COLORS.length],backgroundColor:COLORS[i%COLORS.length],pointRadius:2,tension:.2}})},
+    options:{responsive:true,maintainAspectRatio:false,parsing:true,interaction:{mode:'nearest',intersect:false},plugins:{legend:{labels:{color:ink}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${nf.format(c.parsed.y)}${mode==='g'?' %':''}`}}},
+      scales:{x:{type:'linear',ticks:{color:ink,callback:v=>new Date(v).toLocaleDateString('it-IT',{day:'2-digit',month:'short'})}},y:{ticks:{color:ink,callback:v=>nf.format(v)}}}}});
+}
+function rCmp(){
+  $('#cchips').innerHTML=cmpList.map(u=>`<span class="chip">${esc((acc[u]||{}).nome||u)}<button data-x="${esc(u)}" aria-label="Togli ${esc(u)}">×</button></span>`).join('')||'<span class="note">Aggiungi fino a 8 account da confrontare.</span>';
+  cchart=lineChart($('#cchart'),cchart,cmpList,$('#cmet').value);
+  $('#ctab tbody').innerHTML=cmpList.map(u=>{const x=acc[u]||{};return `<tr><td>${esc(x.nome||u)}</td><td class="r num">${N(x.f)}</td><td class="r num">${D(x.d30)}</td><td class="r num">${N(x.n)}</td><td class="r num">${N(x.medI)}</td><td class="r num">${N(x.medV)}</td></tr>`}).join('');
+  try{localStorage.setItem('cmp',JSON.stringify(cmpList))}catch(e){}
+}
+$('#cq').addEventListener('change',()=>{const u=$('#cq').value;if(acc[u]&&!cmpList.includes(u)&&cmpList.length<8)cmpList.push(u);$('#cq').value='';rCmp()});$('#cmet').addEventListener('input',rCmp);
+$('#cchips').addEventListener('click',e=>{const u=e.target.dataset.x;if(u){cmpList=cmpList.filter(x=>x!==u);rCmp()}});
+
+async function rAcc(u){
+  const a=acc[u];if(!a){$('#adet').innerHTML='<p class="note">Account non trovato.</p>';return}
+  $('#aq').value=u;
+  $('#adet').innerHTML=`<h2 style="font-size:28px;margin-bottom:12px">${esc(a.nome)} <span class="mute" style="font-size:18px">@${esc(u)}</span></h2><p class="note" style="margin-top:-6px">${esc([a.camera,a.collegio].filter(Boolean).join(' - '))}</p>
+  <div class="kpis"><div class="kpi"><b class="num">${N(a.f)}</b><span>Follower</span></div><div class="kpi"><b class="num">${D(a.d0)}</b><span>Dal 30 dicembre</span></div><div class="kpi"><b class="num">${D(a.d7)}</b><span>Ultimi 7 giorni</span></div><div class="kpi"><b class="num">${D(a.d30)}</b><span>Ultimi 30 giorni</span></div><div class="kpi"><b class="num">${N(a.n)}</b><span>Post dal 2025</span></div><div class="kpi"><b class="num">${N(a.medI)}</b><span>Mediana interazioni</span></div><div class="kpi"><b class="num">${N(a.medV)}</b><span>Mediana visual. Reel</span></div></div>
+  <div class="chartbox"><canvas id="achart"></canvas></div>
+  <div class="ctrl"><select id="as" aria-label="Ordina"><option value="ts">Più recenti</option><option value="v">Più visualizzati</option><option value="i">Più interazioni</option><option value="l">Più like</option><option value="c">Più commentati</option><option value="r">Più condivisi (repost)</option></select></div>
+  <div class="grid" id="agrid"><p class="note">Caricamento post…</p></div><div class="more"><button id="amore" hidden>Carica altri</button></div>`;
+  achart=lineChart($('#achart'),achart,[u],'f');
+  const all=(await getPosts(S.months||[])).posts.filter(p=>p.u===u);if($('#aq').value!==u||!$('#agrid'))return;
+  let n=PAGE;
+  const draw=()=>{const k=$('#as').value,L=[...all].sort(k==='ts'?(x,y)=>x.ts<y.ts?1:-1:rank(k));
+    $('#agrid').innerHTML=L.slice(0,n).map((p,i)=>card(p,k==='ts'?null:i)).join('')||'<p class="note">Nessun post raccolto finora.</p>';$('#amore').hidden=L.length<=n};
+  $('#as').addEventListener('input',()=>{n=PAGE;draw()});$('#amore').addEventListener('click',()=>{n+=PAGE;draw()});draw();
+}
+$('#aq').addEventListener('change',()=>{if($('#aq').value)location.hash='account/'+$('#aq').value});
+
+function rEl(){
+  const miss=R.filter(x=>!x.username),bad=R.filter(x=>x.username&&x.stato&&x.stato!=='ok');
+  $('#el').innerHTML=`<h2 style="font-size:28px;margin-bottom:8px">Elenco parlamentari</h2><p class="note">${R.filter(x=>!isG(x.camera)).length} parlamentari FdI in carica, ${R.filter(x=>x.username&&!isG(x.camera)).length} con account Instagram, ${miss.length} senza account associato, ${bad.length} account da verificare.<br>Per aggiungere o correggere un account: modifica il file <b>config/accounts_extra.csv</b> nell'archivio GitHub (colonne nome, camera, username) oppure chiedilo a Claude.</p>
+  <div class="scroll"><table><thead><tr><th>Cognome e nome</th><th>Ramo</th><th>Collegio</th><th>Account</th><th>Stato</th></tr></thead><tbody>${[...R].sort((a,b)=>isG(a.camera)-isG(b.camera)||co.compare(a.cn||a.nome,b.cn||b.nome)).map(x=>`<tr><td>${esc(x.cn||x.nome)}</td><td>${esc(x.camera)}</td><td>${esc(x.collegio||"–")}</td><td>${x.username?'@'+esc(x.username):'<span class="down">mancante</span>'}</td><td>${esc(x.stato||(x.username?'in attesa':''))}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function route(){
+  const h=(location.hash.slice(1)||'classifica').split('/');const v=['classifica','post','confronto','account','elenco'].includes(h[0])?h[0]:'classifica';
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);
+  document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v)||a.removeAttribute('aria-current'));
+  document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(!S)return;
+  if(v==='classifica')rClass();if(v==='post')rPost();if(v==='elenco')rEl();
+  if(v==='confronto'){if(!cmpList.length){try{cmpList=JSON.parse(localStorage.getItem('cmp')||'[]').filter(u=>acc[u])}catch(e){}if(!cmpList.length)cmpList=[...S.accounts].sort((a,b)=>(b.f||0)-(a.f||0)).slice(0,4).map(a=>a.u)}rCmp()}
+  if(v==='account'){if(h[1])rAcc(decodeURIComponent(h[1]))}
+}
+addEventListener('hashchange',route);
+load();
+}
+</script>
+</body>
+</html>

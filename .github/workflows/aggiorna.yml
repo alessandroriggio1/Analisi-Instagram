@@ -1,0 +1,59 @@
+name: Aggiorna dati
+
+on:
+  schedule:
+    - cron: "17,47 * * * *" # due tentativi l'ora: ogni giro si ferma da solo al limite Meta
+    - cron: "41 3 * * *"    # una volta al giorno: aggiorna anche l'elenco dei parlamentari
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aggiorna-dati
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installa dipendenze
+        run: pip install requests pillow cryptography
+
+      - name: Decifra i dati
+        env:
+          DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
+        run: python scripts/cifra.py apri
+
+      - name: Elenco parlamentari FdI (Camera e Senato)
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '41 3 * * *'
+        continue-on-error: true
+        run: python scripts/roster.py
+
+      - name: Raccolta dati Instagram
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: "17841400183600400"
+          MAX_CALLS: "180"
+        run: python scripts/collect.py
+
+      - name: Cifra i dati
+        env:
+          DASH_PASSWORD: ${{ secrets.DASH_PASSWORD }}
+        run: python scripts/cifra.py sigilla
+
+      - name: Salva i dati
+        run: |
+          git config user.name "monitor-instagram"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A docs config
+          git commit -m "Aggiornamento dati $(date -u +'%Y-%m-%d %H:%M') UTC" || exit 0
+          git pull --rebase -X theirs
+          git push

@@ -1,0 +1,11 @@
+name: Diagnostica fonti
+on: workflow_dispatch
+jobs:
+  esplora:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - run: python scripts/esplora.py
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
