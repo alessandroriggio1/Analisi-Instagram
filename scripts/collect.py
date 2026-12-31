@@ -25,6 +25,7 @@ RATE_CODES = {4, 17, 32, 613, 80002}
 MEDIA_FIELDS = "id,timestamp,media_type,media_product_type,like_count,comments_count,view_count,reposts_count,caption,permalink,media_url,thumbnail_url"
 NOW = datetime.now(timezone.utc)
 BACKFILL = 4     # aumentare per far rileggere tutto lo storico (3 = esteso al 2025, 4 = durata dei video)
+ANNO = "2026"     # anno su cui si calcolano totali, medie e mediane della classifica
 VID = {}         # video senza durata letti in questo giro: id -> (account, link al file)
 MAX_USAGE = 92   # percentuale del limite orario Meta a cui fermarsi
 calls = 0
@@ -261,15 +262,16 @@ def build_summary(roster, snaps):
         for p in ps:
             p["u"] = u
             allposts.append(p)
+        py = [p for p in ps if p["ts"][:4] == ANNO]   # statistiche della classifica: solo l'anno scelto
         accounts.append({
             "u": u, "nome": r.get("cn") or r["nome"], "camera": r["camera"], "collegio": r.get("collegio", ""),
             "stato": r.get("stato", ""), "pic": prof.get("profile_picture_url"),
             "f": int(last["f"]) if last else prof.get("followers_count"),
             "d0": int(last["f"]) - int(s[0]["f"]) if len(s) > 1 else None, "d7": delta(7), "d30": delta(30),
-            "n": len(ps), "reel": sum(1 for p in ps if p["t"] in ("Reel", "Video")),
-            "medI": median([interazioni(p) for p in ps]),
-            "avgI": (lambda xs: round(sum(xs) / len(xs)) if xs else None)([x for x in (interazioni(p) for p in ps) if x is not None]),
-            "medV": median([p.get("v") for p in ps if p["t"] in ("Reel", "Video")]),
+            "n": len(py), "reel": sum(1 for p in py if p["t"] in ("Reel", "Video")),
+            "medI": median([interazioni(p) for p in py]),
+            "avgI": (lambda xs: round(sum(xs) / len(xs)) if xs else None)([x for x in (interazioni(p) for p in py) if x is not None]),
+            "medV": median([p.get("v") for p in py if p["t"] in ("Reel", "Video")]),
             "lastPost": max((p["ts"] for p in ps), default=None),
         })
 
